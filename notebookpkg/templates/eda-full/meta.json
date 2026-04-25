@@ -1,0 +1,5 @@
+{
+  "name": "eda-full",
+  "description": "Full EDA: visual + outliers, skewness, value counts",
+  "needs_target": false
+}

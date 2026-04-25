@@ -1,0 +1,5 @@
+{
+  "name": "linear-regression",
+  "description": "Linear Regression: fit, predict, visualize, MSE, R\u00b2",
+  "needs_target": true
+}

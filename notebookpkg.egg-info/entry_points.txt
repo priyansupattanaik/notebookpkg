@@ -1,0 +1,2 @@
+[console_scripts]
+notebookpkg = notebookpkg.cli:main

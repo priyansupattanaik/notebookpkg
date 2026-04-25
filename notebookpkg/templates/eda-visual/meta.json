@@ -1,0 +1,5 @@
+{
+  "name": "eda-visual",
+  "description": "Visual EDA: pairplot, heatmap, distributions",
+  "needs_target": false
+}
