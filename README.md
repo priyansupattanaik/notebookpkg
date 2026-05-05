@@ -167,6 +167,15 @@ notebookpkg syntax random-forest-classifier
 notebookpkg syntax svm-classifier
 notebookpkg syntax kmeans-clustering
 notebookpkg syntax multi-model-compare
+notebookpkg syntax cross-validation
+notebookpkg syntax dbscan-clustering
+notebookpkg syntax pca
+notebookpkg syntax association-rules
+notebookpkg syntax arima-forecasting
+notebookpkg syntax text-classification
+notebookpkg syntax ensemble-methods
+notebookpkg syntax hierarchical-clustering
+notebookpkg syntax moving-average
 ```
 
 ---

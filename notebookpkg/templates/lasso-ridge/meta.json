@@ -1,5 +1,5 @@
 {
   "name": "lasso-ridge",
-  "description": "Linear + Lasso + Ridge Regression with StandardScaler and coefficient plots",
+  "description": "Linear + Lasso + Ridge + ElasticNet with coefficient plots and GridSearchCV",
   "needs_target": true
 }

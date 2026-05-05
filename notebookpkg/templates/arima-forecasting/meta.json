@@ -1,0 +1,5 @@
+{
+  "name": "arima-forecasting",
+  "description": "ARIMA time series: ADF stationarity test, differencing, walk-forward prediction, MSE",
+  "needs_target": true
+}

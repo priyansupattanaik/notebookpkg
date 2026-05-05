@@ -1,0 +1,5 @@
+{
+  "name": "text-classification",
+  "description": "Text Classification: CountVectorizer (Bag of Words) + MultinomialNB, accuracy, confusion matrix",
+  "needs_target": true
+}

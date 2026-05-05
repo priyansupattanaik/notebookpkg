@@ -1,0 +1,5 @@
+{
+  "name": "association-rules",
+  "description": "Apriori: transactions from CSV, Support/Confidence/Lift, top rules by Lift",
+  "needs_target": false
+}

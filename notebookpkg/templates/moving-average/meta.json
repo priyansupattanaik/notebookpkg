@@ -1,0 +1,5 @@
+{
+  "name": "moving-average",
+  "description": "Moving Average: Simple (rolling), Weighted MA with forecast, Exponential MA",
+  "needs_target": true
+}

@@ -186,10 +186,10 @@ save_nb([
 ], os.path.join(BASE, 'naive-bayes', 'template.ipynb'))
 save_meta({"name":"naive-bayes","description":"Gaussian Naive Bayes: StandardScaler, fit, accuracy, confusion matrix heatmap","needs_target":True}, os.path.join(BASE,'naive-bayes','meta.json'))
 
-# ─── 9. LASSO & RIDGE ────────────────────────────────────────────────────────
+# ─── 9. LASSO & RIDGE & ELASTICNET ─────────────────────────────────────────
 make_dir('lasso-ridge')
 save_nb([
-    code("import pandas as pd\nimport numpy as np\nfrom sklearn.model_selection import train_test_split\nimport seaborn as sns\nfrom sklearn.linear_model import LinearRegression, Lasso, Ridge\nimport matplotlib.pyplot as plt\nimport sklearn.metrics as metrics\nfrom sklearn.preprocessing import StandardScaler"),
+    code("import pandas as pd\nimport numpy as np\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nimport seaborn as sns\nfrom sklearn.linear_model import LinearRegression, Lasso, Ridge, ElasticNet\nimport matplotlib.pyplot as plt\nimport sklearn.metrics as metrics\nfrom sklearn.preprocessing import StandardScaler"),
     code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
     code("{{DROP_CODE}}"),
     code("df.info()"),
@@ -213,8 +213,16 @@ save_nb([
     code("mse_ridge = metrics.mean_squared_error(y_test, y_pred_ridge)\nmse_ridge"),
     code("r2_ridge = metrics.r2_score(y_test, y_pred_ridge)\nr2_ridge"),
     code("coef_ridge = pd.Series(ridge.coef_, index=df.columns[:-1])\ncoef_ridge"),
+    code("#ElasticNet Regression\nelastic = ElasticNet(alpha=0.1, l1_ratio=0.5)\nelastic.fit(X_train, y_train)"),
+    code("y_pred_en = elastic.predict(X_test)\ny_pred_en"),
+    code("mse_en = metrics.mean_squared_error(y_test, y_pred_en)\nmse_en"),
+    code("r2_en = metrics.r2_score(y_test, y_pred_en)\nr2_en"),
+    code("coef_en = pd.Series(elastic.coef_, index=df.columns[:-1])\nplt.figure(figsize=(10,6))\ncoef_en.plot(kind='barh')\nplt.title('ElasticNet Coefficients')"),
+    code("# Hyperparameter Tuning: GridSearchCV\nlasso_grid = GridSearchCV(Lasso(), {'alpha': [0.001, 0.01, 0.1, 1, 10]}, scoring='r2', cv=5)\nlasso_grid.fit(X_train, y_train)\nprint('Best Lasso alpha:', lasso_grid.best_params_)"),
+    code("ridge_grid = GridSearchCV(Ridge(), {'alpha': [0.001, 0.01, 0.1, 1, 10]}, scoring='r2', cv=5)\nridge_grid.fit(X_train, y_train)\nprint('Best Ridge alpha:', ridge_grid.best_params_)"),
+    code("enet_grid = GridSearchCV(ElasticNet(), {'alpha': [0.001, 0.01, 0.1, 1, 10], 'l1_ratio': [0.2, 0.5, 0.7, 0.9]}, scoring='r2', cv=5)\nenet_grid.fit(X_train, y_train)\nprint('Best ElasticNet params:', enet_grid.best_params_)"),
 ], os.path.join(BASE, 'lasso-ridge', 'template.ipynb'))
-save_meta({"name":"lasso-ridge","description":"Linear + Lasso + Ridge Regression with StandardScaler and coefficient plots","needs_target":True}, os.path.join(BASE,'lasso-ridge','meta.json'))
+save_meta({"name":"lasso-ridge","description":"Linear + Lasso + Ridge + ElasticNet with coefficient plots and GridSearchCV","needs_target":True}, os.path.join(BASE,'lasso-ridge','meta.json'))
 
 # ─── 10. DECISION TREE ───────────────────────────────────────────────────────
 make_dir('decision-tree')
@@ -411,4 +419,171 @@ save_nb([
 ], os.path.join(BASE, 'dbscan-clustering', 'template.ipynb'))
 save_meta({"name":"dbscan-clustering","description":"DBSCAN vs KMeans clustering with PCA visualization and silhouette score","needs_target":False}, os.path.join(BASE,'dbscan-clustering','meta.json'))
 
-print("\n✅ All 17 templates generated successfully!")
+
+# ─── 18. PCA ─────────────────────────────────────────────────────────────────
+make_dir('pca')
+save_nb([
+    code("import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score"),
+    code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
+    code("{{DROP_CODE}}"),
+    code("df.shape"),
+    code("df.info()"),
+    code("df.describe()"),
+    code("df.isnull().sum()"),
+    code("df.duplicated().sum()"),
+    code("# Scatter plot of first two features before PCA\nplt.scatter(df.iloc[:,0], df.iloc[:,1], s=20)\nplt.title('Original Data')\nplt.xlabel(df.columns[0])\nplt.ylabel(df.columns[1])\nplt.show()"),
+    code("sc = StandardScaler()\nX_sc = sc.fit_transform(df.select_dtypes(include='number'))\n\nprint('Scaled shape:', X_sc.shape)"),
+    code("# Apply PCA\npca = PCA(n_components=2)\nX_pca = pca.fit_transform(X_sc)\n\nprint('PCA shape:', X_pca.shape)"),
+    code("pca.explained_variance_ratio_"),
+    code("print('PC1 variance:', round(pca.explained_variance_ratio_[0]*100, 2), '%')\nprint('PC2 variance:', round(pca.explained_variance_ratio_[1]*100, 2), '%')\nprint('Total variance:', round(pca.explained_variance_ratio_.sum()*100, 2), '%')"),
+    code("X_pca_df = pd.DataFrame(X_pca, columns=['PC1', 'PC2'])\nX_pca_df.head()"),
+    code("plt.scatter(X_pca_df['PC1'], X_pca_df['PC2'], s=20)\nplt.title('PCA — 2 Principal Components')\nplt.xlabel('PC1')\nplt.ylabel('PC2')\nplt.show()"),
+    code("# KMeans on PCA-reduced data\nwcss = []\nfor i in range(1, 11):\n    kmeans = KMeans(n_clusters=i, init='k-means++', max_iter=300, n_init=10, random_state=42)\n    kmeans.fit(X_pca)\n    wcss.append(kmeans.inertia_)\n\nplt.plot(range(1, 11), wcss, marker='o', linestyle='--')\nplt.title('Elbow Method for Optimal K')\nplt.xlabel('Number of Clusters (K)')\nplt.ylabel('WCSS')\nplt.show()"),
+    code("kmeans = KMeans(n_clusters={{N_CLUSTERS}}, init='k-means++', max_iter=300, n_init=10, random_state=42)\nclusters = kmeans.fit_predict(X_pca)\nX_pca_df['cluster'] = clusters\nX_pca_df.head()"),
+    code("for label in X_pca_df['cluster'].unique():\n    plt.scatter(\n        X_pca_df[X_pca_df['cluster'] == label]['PC1'],\n        X_pca_df[X_pca_df['cluster'] == label]['PC2'],\n        label='Cluster ' + str(label)\n    )\nplt.legend()\nplt.title('KMeans Clustering on PCA-Reduced Data')\nplt.xlabel('PC1')\nplt.ylabel('PC2')\nplt.show()"),
+    code("silhouette_avg = silhouette_score(X_pca, clusters)\nprint('Silhouette Score:', round(silhouette_avg, 4))"),
+], os.path.join(BASE, 'pca', 'template.ipynb'))
+save_meta({"name":"pca","description":"PCA: StandardScaler, explained variance, 2D scatter, KMeans on PCA, silhouette score","needs_target":False}, os.path.join(BASE,'pca','meta.json'))
+
+# ─── 19. ASSOCIATION RULES ───────────────────────────────────────────────────
+make_dir('association-rules')
+save_nb([
+    code("# Install apyori if not already installed\n# !pip install apyori"),
+    code("import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom apyori import apriori"),
+    code("dataset = pd.read_csv('{{DATASET_PATH}}')\ndataset.head()"),
+    code("dataset.info()"),
+    code("dataset.shape"),
+    code("dataset.isnull().sum()"),
+    code("# Build transactions list — each row is one transaction\ntransactions = []\nfor i in range(0, len(dataset)):\n    transactions.append([str(dataset.values[i, j]) for j in range(0, dataset.shape[1])])\n\nprint('Total transactions:', len(transactions))\nprint('Sample transaction:', transactions[0][:5])"),
+    code("# Apply Apriori algorithm\nrules = apriori(\n    transactions=transactions,\n    min_support=0.03,\n    min_confidence=0.2,\n    min_lift=1.25,\n    min_length=2\n)\n\nresults = list(rules)\nprint('Total rules found:', len(results))"),
+    code("# Extract rules into readable DataFrame\ndef inspect(results):\n    lhs        = [tuple(result[2][0][0])[0] for result in results]\n    rhs        = [tuple(result[2][0][1])[0] for result in results]\n    support    = [result[1]                  for result in results]\n    confidence = [result[2][0][2]            for result in results]\n    lifts      = [result[2][0][3]            for result in results]\n    return list(zip(lhs, rhs, support, confidence, lifts))\n\nresultdf = pd.DataFrame(\n    inspect(results),\n    columns=['Left Hand Side', 'Right Hand Side', 'Support', 'Confidence', 'Lift']\n)\nresultdf"),
+    code("# Top 10 rules by Lift\nresultdf.nlargest(n=10, columns='Lift')"),
+], os.path.join(BASE, 'association-rules', 'template.ipynb'))
+save_meta({"name":"association-rules","description":"Apriori: transactions from CSV, Support/Confidence/Lift, top rules by Lift","needs_target":False}, os.path.join(BASE,'association-rules','meta.json'))
+
+# ─── 20. ARIMA FORECASTING ───────────────────────────────────────────────────
+make_dir('arima-forecasting')
+save_nb([
+    code("import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom statsmodels.tsa.stattools import adfuller\nfrom statsmodels.tsa.arima.model import ARIMA"),
+    code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
+    code("{{DROP_CODE}}"),
+    code("df.shape"),
+    code("df.info()"),
+    code("df.describe()"),
+    code("df.isnull().sum()"),
+    code("# Parse date column and sort\ndf['{{TARGET_COL}}'] = pd.to_datetime(df['{{TARGET_COL}}'])\ndf = df.sort_values(by='{{TARGET_COL}}')\ndf.head()"),
+    code("# Plot the time series\nsns.lineplot(x=df.columns[0], y=df.columns[1], data=df)\nplt.title('Time Series')\nplt.xlabel('Date')\nplt.ylabel(df.columns[1])\nplt.show()"),
+    code("# Moving Average (window=12)\ndf['MA12'] = df.iloc[:,1].rolling(window=12).mean()\ndf[['MA12']].tail()"),
+    code("# Plot original + moving average\nplt.plot(df.iloc[:,1].values, label='Original')\nplt.plot(df['MA12'].values, label='MA12', color='red')\nplt.title('Original vs Moving Average')\nplt.legend()\nplt.show()"),
+    code("# ADF Test for stationarity\ndef adf_test(series):\n    result = adfuller(series.dropna())\n    print('ADF Statistic:', result[0])\n    print('p-value:', result[1])\n    if result[1] <= 0.05:\n        print('Result: Stationary')\n    else:\n        print('Result: Not Stationary')\n\nadf_test(df.iloc[:,1])"),
+    code("# Make stationary using differencing if needed\ndf['diff'] = df.iloc[:,1].diff()\ndf.dropna(inplace=True)\n\nadf_test(df['diff'])"),
+    code("# Train-Test Split for time series\nX = df.iloc[:,1].values\ntrain_size = int(len(X) * 0.7)\ntrain, test = X[:train_size], X[train_size:]\n\nprint('Train size:', len(train))\nprint('Test size:', len(test))"),
+    code("# ARIMA — walk-forward prediction\nhistory = list(train)\nprediction = []\n\nfor t in range(len(test)):\n    model = ARIMA(history, order=(5, 1, 0))\n    model_fit = model.fit()\n    y_pred = model_fit.forecast()[0]\n    prediction.append(y_pred)\n    history.append(test[t])\n    print('Predicted =', round(y_pred, 2), ' Actual =', test[t])"),
+    code("mse = mean_squared_error(test, prediction)\nprint('MSE =', mse)"),
+    code("plt.plot(test, label='Actual')\nplt.plot(prediction, label='Predicted')\nplt.title('ARIMA — Actual vs Predicted')\nplt.legend()\nplt.show()"),
+], os.path.join(BASE, 'arima-forecasting', 'template.ipynb'))
+save_meta({"name":"arima-forecasting","description":"ARIMA time series: ADF stationarity test, differencing, walk-forward prediction, MSE","needs_target":True}, os.path.join(BASE,'arima-forecasting','meta.json'))
+
+# ─── 21. TEXT CLASSIFICATION ─────────────────────────────────────────────────
+make_dir('text-classification')
+save_nb([
+    code("import pandas as pd\nimport numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score, classification_report, confusion_matrix\nimport seaborn as sns\nimport matplotlib.pyplot as plt"),
+    code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
+    code("df.shape"),
+    code("df.info()"),
+    code("df.isnull().sum()"),
+    code("df['{{TARGET_COL}}'].value_counts()"),
+    code("# Text column — adjust column name as needed\ntext_col = df.columns[0]\nlabel_col = '{{TARGET_COL}}'\n\nreviews = df[text_col].values\nlabels  = df[label_col].values\n\nprint('Text column :', text_col)\nprint('Label column:', label_col)\nprint('Total samples:', len(reviews))"),
+    code("# Convert text to numerical features (Bag of Words)\nvectorizer = CountVectorizer()\nX = vectorizer.fit_transform(reviews)\n\nprint('Vocabulary size:', len(vectorizer.vocabulary_))\nprint('Feature matrix shape:', X.shape)"),
+    code("y = labels\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)"),
+    code("#Apply Algorithm\nmodel = MultinomialNB()\nmodel.fit(X_train, y_train)"),
+    code("y_pred = model.predict(X_test)\ny_pred"),
+    code("# Accuracy\naccuracy_score(y_test, y_pred)"),
+    code("# Classification Report\nprint(classification_report(y_test, y_pred))"),
+    code("# Confusion Matrix\ncm = confusion_matrix(y_test, y_pred)\nsns.heatmap(cm, annot=True, fmt='d', cmap='Blues')\nplt.xlabel('Predicted')\nplt.ylabel('Actual')\nplt.title('Confusion Matrix - MultinomialNB')\nplt.show()"),
+], os.path.join(BASE, 'text-classification', 'template.ipynb'))
+save_meta({"name":"text-classification","description":"Text Classification: CountVectorizer (Bag of Words) + MultinomialNB, accuracy, confusion matrix","needs_target":True}, os.path.join(BASE,'text-classification','meta.json'))
+
+# ─── 22. ENSEMBLE METHODS ────────────────────────────────────────────────────
+make_dir('ensemble-methods')
+save_nb([
+    code("import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier, BaggingClassifier, AdaBoostClassifier, StackingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import accuracy_score, confusion_matrix, classification_report"),
+    code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
+    code("{{DROP_CODE}}"),
+    code("df.shape"),
+    code("df.info()"),
+    code("df.describe()"),
+    code("df.isnull().sum()"),
+    code("df.duplicated().sum()"),
+    code("X = df.iloc[:,:-1].values\ny = df.iloc[:,-1].values"),
+    code("X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)"),
+    code("sc = StandardScaler()\nX_train = sc.fit_transform(X_train)\nX_test  = sc.transform(X_test)"),
+    code("# 1. Random Forest Classifier\nRFC = RandomForestClassifier(n_estimators=100, random_state=42)\nRFC.fit(X_train, y_train)"),
+    code("y_pred_rfc = RFC.predict(X_test)"),
+    code("accuracy_score(y_test, y_pred_rfc)"),
+    code("print(classification_report(y_test, y_pred_rfc))"),
+    code("cm_rfc = confusion_matrix(y_test, y_pred_rfc)\nsns.heatmap(cm_rfc, annot=True, cmap='Blues')\nplt.title('Confusion Matrix — Random Forest')\nplt.xlabel('Predicted')\nplt.ylabel('Actual')\nplt.show()"),
+    code("#Feature importance\nimp = RFC.feature_importances_\npd.Series(imp, index=df.columns[:-1]).plot(kind='bar')\nplt.title('Feature Importance — Random Forest')\nplt.xlabel('Feature')\nplt.show()"),
+    code("# 2. Bagging Classifier\nmodel_bag = BaggingClassifier(estimator=DecisionTreeClassifier(), n_estimators=100, random_state=42)\nmodel_bag.fit(X_train, y_train)"),
+    code("y_pred_bag = model_bag.predict(X_test)"),
+    code("accuracy_score(y_test, y_pred_bag)"),
+    code("print(classification_report(y_test, y_pred_bag))"),
+    code("cm_bag = confusion_matrix(y_test, y_pred_bag)\nsns.heatmap(cm_bag, annot=True, cmap='Greens')\nplt.title('Confusion Matrix — Bagging')\nplt.xlabel('Predicted')\nplt.ylabel('Actual')\nplt.show()"),
+    code("# 3. AdaBoost Classifier\nmodel_ada = AdaBoostClassifier(estimator=DecisionTreeClassifier(), n_estimators=100, random_state=42)\nmodel_ada.fit(X_train, y_train)"),
+    code("y_pred_ada = model_ada.predict(X_test)"),
+    code("accuracy_score(y_test, y_pred_ada)"),
+    code("print(classification_report(y_test, y_pred_ada))"),
+    code("cm_ada = confusion_matrix(y_test, y_pred_ada)\nsns.heatmap(cm_ada, annot=True, cmap='Oranges')\nplt.title('Confusion Matrix — AdaBoost')\nplt.xlabel('Predicted')\nplt.ylabel('Actual')\nplt.show()"),
+    code("feat_imp_ada = model_ada.feature_importances_\nplt.barh(df.columns[:-1].tolist(), feat_imp_ada)\nplt.xlabel('Importance')\nplt.ylabel('Features')\nplt.title('AdaBoost Feature Importance')\nplt.show()"),
+    code("# 4. Stacking Classifier\nbase_model = [\n    ('dt',  DecisionTreeClassifier()),\n    ('svm', SVC())\n]\nmeta_model = LogisticRegression()\n\nmodel_stack = StackingClassifier(estimators=base_model, final_estimator=meta_model)\nmodel_stack.fit(X_train, y_train)"),
+    code("y_pred_stack = model_stack.predict(X_test)"),
+    code("accuracy_score(y_test, y_pred_stack)"),
+    code("print(classification_report(y_test, y_pred_stack))"),
+    code("cm_stack = confusion_matrix(y_test, y_pred_stack)\nsns.heatmap(cm_stack, annot=True, cmap='Purples')\nplt.title('Confusion Matrix — Stacking')\nplt.xlabel('Predicted')\nplt.ylabel('Actual')\nplt.show()"),
+    code("# Model Accuracy Comparison\nresults = {\n    'Random Forest': accuracy_score(y_test, y_pred_rfc),\n    'Bagging':       accuracy_score(y_test, y_pred_bag),\n    'AdaBoost':      accuracy_score(y_test, y_pred_ada),\n    'Stacking':      accuracy_score(y_test, y_pred_stack),\n}\n\ncomparison = pd.DataFrame(list(results.items()), columns=['Model', 'Accuracy'])\ncomparison.plot(kind='bar', x='Model', y='Accuracy', color='steelblue', edgecolor='black', legend=False)\nplt.title('Model Accuracy Comparison')\nplt.ylabel('Accuracy')\nplt.xticks(rotation=0)\nplt.ylim(0, 1.05)\nplt.show()\n\nprint(comparison.to_string(index=False))"),
+], os.path.join(BASE, 'ensemble-methods', 'template.ipynb'))
+save_meta({"name":"ensemble-methods","description":"Random Forest + Bagging + AdaBoost + Stacking with accuracy comparison bar chart","needs_target":True}, os.path.join(BASE,'ensemble-methods','meta.json'))
+
+# ─── 23. HIERARCHICAL CLUSTERING ─────────────────────────────────────────────
+make_dir('hierarchical-clustering')
+save_nb([
+    code("import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.cluster import AgglomerativeClustering\nfrom sklearn.metrics import silhouette_score\nfrom scipy.cluster.hierarchy import dendrogram, linkage"),
+    code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
+    code("{{DROP_CODE}}"),
+    code("df.shape"),
+    code("df.info()"),
+    code("df.describe()"),
+    code("df.isnull().sum()"),
+    code("df.duplicated().sum()"),
+    code("sns.pairplot(df)"),
+    code("corr = df.corr(numeric_only=True)\nsns.heatmap(corr, annot=True, cmap='viridis')\nplt.show()"),
+    code("sc = StandardScaler()\nX_sc = sc.fit_transform(df.select_dtypes(include='number'))"),
+    code("#Apply Model — Dendrogram\nmodel = linkage(X_sc, method='ward')\n\nplt.figure(figsize=(12, 5))\ndendrogram(model)\nplt.title('Dendrogram')\nplt.xlabel('Samples')\nplt.ylabel('Euclidean Distance')\nplt.show()"),
+    code("#apply agglomerative clustering\nagg = AgglomerativeClustering(n_clusters={{N_CLUSTERS}})\nagg.fit(X_sc)\ndf['clusters'] = agg.labels_\ndf.head()"),
+    code("# Cluster distribution\ndf['clusters'].value_counts()"),
+    code("# Silhouette Score\nscore = silhouette_score(X_sc, agg.labels_)\nprint('Silhouette Score:', round(score, 4))"),
+    code("# Visualize clusters (first 2 features)\nplt.scatter(X_sc[:,0], X_sc[:,1], c=df['clusters'], cmap='viridis', s=50)\nplt.title('Hierarchical Clustering — Agglomerative')\nplt.xlabel('Feature 1 (scaled)')\nplt.ylabel('Feature 2 (scaled)')\nplt.colorbar(label='Cluster')\nplt.show()"),
+], os.path.join(BASE, 'hierarchical-clustering', 'template.ipynb'))
+save_meta({"name":"hierarchical-clustering","description":"Hierarchical Clustering: linkage, dendrogram, AgglomerativeClustering, silhouette score","needs_target":False}, os.path.join(BASE,'hierarchical-clustering','meta.json'))
+
+# ─── 24. MOVING AVERAGE ──────────────────────────────────────────────────────
+make_dir('moving-average')
+save_nb([
+    code("import pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns"),
+    code("df = pd.read_csv('{{DATASET_PATH}}')\ndf.head()"),
+    code("{{DROP_CODE}}"),
+    code("df.shape"),
+    code("df.info()"),
+    code("df.describe()"),
+    code("df.isnull().sum()"),
+    code("# Simple Moving Average (window = 3)\n# Rolling — takes a moving window over data and applies calculation\n# window — size of group\ndf['MA'] = df['{{TARGET_COL}}'].rolling(window=3).mean()\ndf"),
+    code("# Plot original vs moving average\nplt.plot(df['{{TARGET_COL}}'].values, label='Original', marker='o')\nplt.plot(df['MA'].values, label='MA (window=3)', color='red')\nplt.title('Simple Moving Average')\nplt.xlabel('Time')\nplt.ylabel('{{TARGET_COL}}')\nplt.legend()\nplt.show()"),
+    code("# Weighted Moving Average\nwindow = df['{{TARGET_COL}}'].tail(3).values\nprint('Window:', window)\n\n# Weights — more recent values get higher weight\nweight = np.arange(1, len(window)+1)\nprint('Weights:', weight)\n\n# Normalize weights\nWA = weight / weight.sum()\nprint('Normalized weights:', WA)\n\n# Forecast next value\nforecast = np.sum(window * WA)\nprint('WMA Forecast (next value):', round(forecast, 2))"),
+    code("# Exponential Moving Average\nalpha = 0.4\nexp_smooth = [df['{{TARGET_COL}}'].iloc[0]]\n\nfor val in df['{{TARGET_COL}}'].iloc[1:]:\n    exp_smooth.append(alpha * val + (1 - alpha) * exp_smooth[-1])\n\ndf['EMA'] = exp_smooth\ndf"),
+    code("# Plot all three\nplt.plot(df['{{TARGET_COL}}'].values, label='Original', marker='o')\nplt.plot(df['MA'].values, label='SMA (window=3)', color='red')\nplt.plot(df['EMA'].values, label='EMA (alpha=0.4)', color='green')\nplt.title('SMA vs EMA')\nplt.xlabel('Time')\nplt.ylabel('{{TARGET_COL}}')\nplt.legend()\nplt.show()"),
+    code("print('Simple Moving Average (last 3):')\nprint(df['MA'].dropna().values)\nprint()\nprint('WMA Forecast (next value):', round(forecast, 2))\nprint()\nprint('Exponential Moving Average:')\nprint(df['EMA'].round(2).values)"),
+], os.path.join(BASE, 'moving-average', 'template.ipynb'))
+save_meta({"name":"moving-average","description":"Moving Average: Simple (rolling), Weighted MA with forecast, Exponential MA","needs_target":True}, os.path.join(BASE,'moving-average','meta.json'))
+
+print("\n✅ All 25 templates generated successfully!")
+

@@ -1,0 +1,5 @@
+{
+  "name": "pca",
+  "description": "PCA: StandardScaler, explained variance, 2D scatter, KMeans on PCA, silhouette score",
+  "needs_target": false
+}

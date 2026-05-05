@@ -1,0 +1,5 @@
+{
+  "name": "hierarchical-clustering",
+  "description": "Hierarchical Clustering: linkage, dendrogram, AgglomerativeClustering, silhouette score",
+  "needs_target": false
+}

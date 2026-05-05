@@ -1,0 +1,5 @@
+{
+  "name": "ensemble-methods",
+  "description": "Random Forest + Bagging + AdaBoost + Stacking with accuracy comparison bar chart",
+  "needs_target": true
+}
