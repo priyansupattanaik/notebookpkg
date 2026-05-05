@@ -1,0 +1,5 @@
+{
+  "name": "logistic-regression",
+  "description": "Logistic Regression: StandardScaler, fit, accuracy, confusion matrix, report",
+  "needs_target": true
+}

@@ -1,0 +1,5 @@
+{
+  "name": "knn-classifier",
+  "description": "KNN Classifier: StandardScaler, fit, accuracy, confusion matrix, report",
+  "needs_target": true
+}

@@ -1,0 +1,5 @@
+{
+  "name": "lasso-ridge",
+  "description": "Linear + Lasso + Ridge Regression with StandardScaler and coefficient plots",
+  "needs_target": true
+}

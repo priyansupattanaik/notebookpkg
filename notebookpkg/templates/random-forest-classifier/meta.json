@@ -1,0 +1,5 @@
+{
+  "name": "random-forest-classifier",
+  "description": "Random Forest Classifier: model1, accuracy, confusion matrix, feature importance",
+  "needs_target": true
+}

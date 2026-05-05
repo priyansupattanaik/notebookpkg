@@ -1,5 +1,5 @@
 {
   "name": "eda-basic",
-  "description": "Basic EDA: shape, info, describe, nulls, dtypes",
+  "description": "Basic EDA: head, shape, info, describe, nulls, dtypes, nunique",
   "needs_target": false
 }

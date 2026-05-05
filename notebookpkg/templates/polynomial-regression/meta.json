@@ -1,5 +1,5 @@
 {
   "name": "polynomial-regression",
-  "description": "Polynomial Regression: fit, predict, visualize, MSE, R\u00b2",
+  "description": "Polynomial Regression: PolynomialFeatures, smooth curve plot, MSE, R\u00b2",
   "needs_target": true
 }

@@ -1,0 +1,5 @@
+{
+  "name": "random-forest-regressor",
+  "description": "Random Forest Regressor: RFR, fit, MSE, R\u00b2, Actual vs Predicted scatter",
+  "needs_target": true
+}

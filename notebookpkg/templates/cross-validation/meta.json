@@ -1,0 +1,5 @@
+{
+  "name": "cross-validation",
+  "description": "KFold Cross Validation: 5-fold, LogisticRegression, per-fold accuracy and average",
+  "needs_target": true
+}

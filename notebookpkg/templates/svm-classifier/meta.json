@@ -1,0 +1,5 @@
+{
+  "name": "svm-classifier",
+  "description": "SVM: Linear + RBF kernel, decision boundaries, AgeSalary feature, GridSearchCV",
+  "needs_target": true
+}

@@ -2,8 +2,8 @@ from setuptools import setup, find_packages
 
 setup(
     name='notebookpkg',
-    version='1.0.0',
-    author='Your Name',
+    version='1.4.0',
+    author='Priyansu Pattanaik',
     description='A package manager for Jupyter notebook templates',
     long_description=open('README.md').read(),
     long_description_content_type='text/markdown',

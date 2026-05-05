@@ -1,0 +1,5 @@
+{
+  "name": "multi-model-compare",
+  "description": "LR + KNN + Naive Bayes on same dataset with accuracy comparison",
+  "needs_target": true
+}

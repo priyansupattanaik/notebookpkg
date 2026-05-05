@@ -1,0 +1,5 @@
+{
+  "name": "kmeans-clustering",
+  "description": "KMeans Clustering: StandardScaler, elbow method, silhouette score, cluster plot",
+  "needs_target": false
+}

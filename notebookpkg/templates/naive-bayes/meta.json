@@ -1,0 +1,5 @@
+{
+  "name": "naive-bayes",
+  "description": "Gaussian Naive Bayes: StandardScaler, fit, accuracy, confusion matrix heatmap",
+  "needs_target": true
+}

@@ -1,0 +1,5 @@
+{
+  "name": "decision-tree",
+  "description": "Decision Tree: criterion=entropy, max_depth=5, plot_tree, accuracy, report",
+  "needs_target": true
+}

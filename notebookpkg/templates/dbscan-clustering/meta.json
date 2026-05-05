@@ -1,0 +1,5 @@
+{
+  "name": "dbscan-clustering",
+  "description": "DBSCAN vs KMeans clustering with PCA visualization and silhouette score",
+  "needs_target": false
+}
